@@ -1,14 +1,15 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import './App.css';
-import { useAuth } from './AuthContext';
-import { apiRequest, API_HOST } from './api';
+import { useEffect, useMemo, useState } from "react";
+import type { FormEvent, ReactElement } from "react";
+import { Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import "./App.css";
+import { useAuth } from "./AuthContext";
+import { apiRequest, API_HOST } from "./api";
 
 type Task = {
   id: number;
   title: string;
   description?: string;
-  priority: 'low' | 'medium' | 'high';
+  priority: "low" | "medium" | "high";
   dueDate?: string;
   completed: boolean;
   categoryId?: number;
@@ -30,21 +31,18 @@ type TaskFilters = {
   dueBefore: string;
 };
 
-const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
+const ProtectedRoute = ({ children }: { children: ReactElement }) => {
   const { user, loading } = useAuth();
   if (loading) return <div className="loader">Loading…</div>;
   if (!user) return <Navigate to="/login" replace />;
   return children;
 };
 
-const AuthLayout = ({ children }: { children: JSX.Element }) => (
+const AuthLayout = ({ children }: { children: ReactElement }) => (
   <div className="auth-layout">
     <div className="glass-panel">
       <h1 className="brand">FocusFlow</h1>
       {children}
-    </div>
-    <div className="hero-copy">
-      <p>JWT auth, uploads, filters, and public sharing in one tidy todo hub.</p>
     </div>
   </div>
 );
@@ -52,18 +50,18 @@ const AuthLayout = ({ children }: { children: JSX.Element }) => (
 const LoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     try {
       await login(email, password);
-      navigate('/');
+      navigate("/");
     } catch (err: any) {
-      setError(err.message || 'Login failed');
+      setError(err.message || "Login failed");
     }
   };
 
@@ -72,7 +70,12 @@ const LoginPage = () => {
       <form className="auth-form" onSubmit={submit}>
         <h2>Welcome back</h2>
         <label>Email</label>
-        <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required />
+        <input
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          type="email"
+          required
+        />
         <label>Password</label>
         <input
           value={password}
@@ -93,19 +96,19 @@ const LoginPage = () => {
 const RegisterPage = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     try {
       await register(name, email, password);
-      navigate('/');
+      navigate("/");
     } catch (err: any) {
-      setError(err.message || 'Registration failed');
+      setError(err.message || "Registration failed");
     }
   };
 
@@ -114,9 +117,18 @@ const RegisterPage = () => {
       <form className="auth-form" onSubmit={submit}>
         <h2>Create your space</h2>
         <label>Name</label>
-        <input value={name} onChange={(e) => setName(e.target.value)} required />
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
         <label>Email</label>
-        <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required />
+        <input
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          type="email"
+          required
+        />
         <label>Password (min 8 chars)</label>
         <input
           value={password}
@@ -139,38 +151,39 @@ const Dashboard = () => {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [filters, setFilters] = useState<TaskFilters>({
-    search: '',
-    priority: '',
-    categoryId: '',
-    completed: '',
-    dueBefore: '',
+    search: "",
+    priority: "",
+    categoryId: "",
+    completed: "",
+    dueBefore: "",
   });
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [form, setForm] = useState({
-    title: '',
-    description: '',
-    priority: 'medium',
-    dueDate: '',
-    categoryId: '',
+    title: "",
+    description: "",
+    priority: "medium",
+    dueDate: "",
+    categoryId: "",
     isPublic: true,
   });
   const [file, setFile] = useState<File | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [categoryName, setCategoryName] = useState('');
+  const [categoryName, setCategoryName] = useState("");
 
   const pageCount = useMemo(() => Math.ceil(total / 10), [total]);
 
   const loadTasks = async () => {
     setLoading(true);
+    setError("");
     const params = new URLSearchParams({
       page: String(page),
-      limit: '10',
+      limit: "10",
     });
     Object.entries(filters).forEach(([key, value]) => {
-      if (value !== '') params.set(key, value);
+      if (value !== "") params.set(key, value);
     });
     try {
       const data = await apiRequest(`/tasks?${params.toString()}`);
@@ -185,10 +198,10 @@ const Dashboard = () => {
 
   const loadCategories = async () => {
     try {
-      const data = await apiRequest('/categories');
+      const data = await apiRequest("/categories");
       setCategories(data);
-    } catch {
-      // ignore
+    } catch (err: any) {
+      setError(err.message);
     }
   };
 
@@ -202,30 +215,30 @@ const Dashboard = () => {
 
   const submitTask = async (e: FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     const fd = new FormData();
-    fd.append('title', form.title);
-    if (form.description) fd.append('description', form.description);
-    if (form.priority) fd.append('priority', form.priority);
-    if (form.dueDate) fd.append('dueDate', form.dueDate);
-    if (form.categoryId) fd.append('categoryId', form.categoryId);
-    fd.append('isPublic', String(form.isPublic));
-    if (file) fd.append('file', file);
+    fd.append("title", form.title);
+    if (form.description) fd.append("description", form.description);
+    if (form.priority) fd.append("priority", form.priority);
+    if (form.dueDate) fd.append("dueDate", form.dueDate);
+    if (form.categoryId) fd.append("categoryId", form.categoryId);
+    fd.append("isPublic", String(form.isPublic));
+    if (file) fd.append("file", file);
     try {
       if (editingId) {
         await apiRequest(`/tasks/${editingId}`, {
-          method: 'PATCH',
+          method: "PATCH",
           body: fd,
         });
       } else {
-        await apiRequest('/tasks', { method: 'POST', body: fd });
+        await apiRequest("/tasks", { method: "POST", body: fd });
       }
       setForm({
-        title: '',
-        description: '',
-        priority: 'medium',
-        dueDate: '',
-        categoryId: '',
+        title: "",
+        description: "",
+        priority: "medium",
+        dueDate: "",
+        categoryId: "",
         isPublic: true,
       });
       setFile(null);
@@ -237,38 +250,50 @@ const Dashboard = () => {
   };
 
   const toggleComplete = async (task: Task) => {
-    await apiRequest(`/tasks/${task.id}/complete`, {
-      method: 'PATCH',
-      body: JSON.stringify({ completed: !task.completed }),
-    });
-    loadTasks();
+    try {
+      await apiRequest(`/tasks/${task.id}/complete`, {
+        method: "PATCH",
+        body: JSON.stringify({ completed: !task.completed }),
+      });
+      loadTasks();
+    } catch (err: any) {
+      setError(err.message);
+    }
   };
 
   const startEdit = (task: Task) => {
     setEditingId(task.id);
     setForm({
       title: task.title,
-      description: task.description ?? '',
+      description: task.description ?? "",
       priority: task.priority,
-      dueDate: task.dueDate ? task.dueDate.slice(0, 10) : '',
-      categoryId: task.categoryId ? String(task.categoryId) : '',
+      dueDate: task.dueDate ? task.dueDate.slice(0, 10) : "",
+      categoryId: task.categoryId ? String(task.categoryId) : "",
       isPublic: task.isPublic,
     });
   };
 
   const deleteTask = async (taskId: number) => {
-    await apiRequest(`/tasks/${taskId}`, { method: 'DELETE' });
-    loadTasks();
+    try {
+      await apiRequest(`/tasks/${taskId}`, { method: "DELETE" });
+      loadTasks();
+    } catch (err: any) {
+      setError(err.message);
+    }
   };
 
   const createCategory = async () => {
     if (!categoryName.trim()) return;
-    const newCat = await apiRequest('/categories', {
-      method: 'POST',
-      body: JSON.stringify({ name: categoryName }),
-    });
-    setCategories((prev) => [...prev, newCat]);
-    setCategoryName('');
+    try {
+      const newCat = await apiRequest("/categories", {
+        method: "POST",
+        body: JSON.stringify({ name: categoryName }),
+      });
+      setCategories((prev) => [...prev, newCat]);
+      setCategoryName("");
+    } catch (err: any) {
+      setError(err.message);
+    }
   };
 
   return (
@@ -276,29 +301,29 @@ const Dashboard = () => {
       <header className="topbar">
         <div>
           <h1 className="brand">FocusFlow</h1>
-          <p className="muted">Private todos with public sharing, uploads, and reminders.</p>
+          <p className="muted">
+            Private todos with public sharing, uploads, and reminders.
+          </p>
         </div>
         <div className="top-actions">
-          <Link to="/public" className="ghost">
+          <Link className="ghost" to="/public">
             Explore public boards
           </Link>
-          <button className="ghost" onClick={logout}>
-            Logout
-          </button>
+          <button onClick={logout}>Logout</button>
         </div>
       </header>
 
-      <section className="grid">
-        <div className="card">
+      <section className="stack">
+        <div className="card wide">
           <div className="card-header">
             <div>
-              <p className="eyebrow">{editingId ? 'Update Task' : 'Create Task'}</p>
+              <p className="eyebrow">
+                {editingId ? "Update Task" : "Create Task"}
+              </p>
               <h3>Capture work and files</h3>
             </div>
             {editingId && (
-              <button className="ghost" onClick={() => setEditingId(null)}>
-                Cancel edit
-              </button>
+              <button onClick={() => setEditingId(null)}>Cancel edit</button>
             )}
           </div>
           <form className="task-form" onSubmit={submitTask}>
@@ -312,7 +337,9 @@ const Dashboard = () => {
             <label>Description</label>
             <textarea
               value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, description: e.target.value })
+              }
               placeholder="Context, links, checklists…"
             />
             <div className="form-row">
@@ -320,7 +347,9 @@ const Dashboard = () => {
                 <label>Priority</label>
                 <select
                   value={form.priority}
-                  onChange={(e) => setForm({ ...form, priority: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, priority: e.target.value })
+                  }
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -332,14 +361,18 @@ const Dashboard = () => {
                 <input
                   type="date"
                   value={form.dueDate}
-                  onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, dueDate: e.target.value })
+                  }
                 />
               </div>
               <div>
                 <label>Category</label>
                 <select
                   value={form.categoryId}
-                  onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, categoryId: e.target.value })
+                  }
                 >
                   <option value="">None</option>
                   {categories.map((cat) => (
@@ -350,12 +383,14 @@ const Dashboard = () => {
                 </select>
               </div>
             </div>
-            <div className="form-row">
+            <div className="form-row form-row-top">
               <label className="checkbox">
                 <input
                   type="checkbox"
                   checked={form.isPublic}
-                  onChange={(e) => setForm({ ...form, isPublic: e.target.checked })}
+                  onChange={(e) =>
+                    setForm({ ...form, isPublic: e.target.checked })
+                  }
                 />
                 Make this task public
               </label>
@@ -366,25 +401,32 @@ const Dashboard = () => {
               />
             </div>
             {error && <p className="error">{error}</p>}
-            <button type="submit">{editingId ? 'Save changes' : 'Create task'}</button>
+            <button type="submit">
+              {editingId ? "Save changes" : "Create task"}
+            </button>
           </form>
         </div>
 
-        <div className="card">
+        <div className="card wide">
           <div className="card-header">
             <div>
               <p className="eyebrow">Filters</p>
               <h3>Search & paginate</h3>
             </div>
+            {error && <div className="error-banner">{error}</div>}
             <div className="filters">
               <input
                 placeholder="Search title"
                 value={filters.search}
-                onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+                onChange={(e) =>
+                  setFilters({ ...filters, search: e.target.value })
+                }
               />
               <select
                 value={filters.priority}
-                onChange={(e) => setFilters({ ...filters, priority: e.target.value })}
+                onChange={(e) =>
+                  setFilters({ ...filters, priority: e.target.value })
+                }
               >
                 <option value="">Priority</option>
                 <option value="low">Low</option>
@@ -393,7 +435,9 @@ const Dashboard = () => {
               </select>
               <select
                 value={filters.completed}
-                onChange={(e) => setFilters({ ...filters, completed: e.target.value })}
+                onChange={(e) =>
+                  setFilters({ ...filters, completed: e.target.value })
+                }
               >
                 <option value="">Status</option>
                 <option value="true">Done</option>
@@ -402,13 +446,17 @@ const Dashboard = () => {
               <input
                 type="date"
                 value={filters.dueBefore}
-                onChange={(e) => setFilters({ ...filters, dueBefore: e.target.value })}
+                onChange={(e) =>
+                  setFilters({ ...filters, dueBefore: e.target.value })
+                }
               />
             </div>
             <div className="filters">
               <select
                 value={filters.categoryId}
-                onChange={(e) => setFilters({ ...filters, categoryId: e.target.value })}
+                onChange={(e) =>
+                  setFilters({ ...filters, categoryId: e.target.value })
+                }
               >
                 <option value="">All categories</option>
                 {categories.map((cat) => (
@@ -417,9 +465,7 @@ const Dashboard = () => {
                   </option>
                 ))}
               </select>
-              <button className="ghost" onClick={() => setPage(1)}>
-                Apply
-              </button>
+              <button onClick={() => setPage(1)}>Apply</button>
             </div>
             <div className="category-inline">
               <input
@@ -442,12 +488,19 @@ const Dashboard = () => {
                 <article key={task.id} className="task-row">
                   <div>
                     <p className="eyebrow">
-                      {task.priority.toUpperCase()} • {task.isPublic ? 'Public' : 'Private'}
+                      {task.priority.toUpperCase()} •{" "}
+                      {task.isPublic ? "Public" : "Private"}
                     </p>
-                    <h4 className={task.completed ? 'strike' : ''}>{task.title}</h4>
-                    {task.description && <p className="muted">{task.description}</p>}
+                    <h4 className={task.completed ? "strike" : ""}>
+                      {task.title}
+                    </h4>
+                    {task.description && (
+                      <p className="muted">{task.description}</p>
+                    )}
                     <div className="meta-row">
-                      {task.dueDate && <span>Due {task.dueDate.slice(0, 10)}</span>}
+                      {task.dueDate && (
+                        <span>Due {task.dueDate.slice(0, 10)}</span>
+                      )}
                       {task.attachmentPath && (
                         <a
                           className="chip"
@@ -455,19 +508,20 @@ const Dashboard = () => {
                           target="_blank"
                           rel="noreferrer"
                         >
-                          {task.attachmentName || 'Attachment'}
+                          {task.attachmentName || "Attachment"}
                         </a>
                       )}
                     </div>
                   </div>
                   <div className="task-actions">
-                    <button className="ghost" onClick={() => toggleComplete(task)}>
-                      {task.completed ? 'Mark open' : 'Mark done'}
+                    <button onClick={() => toggleComplete(task)}>
+                      {task.completed ? "Mark open" : "Mark done"}
                     </button>
-                    <button className="ghost" onClick={() => startEdit(task)}>
-                      Edit
-                    </button>
-                    <button className="ghost danger" onClick={() => deleteTask(task.id)}>
+                    <button onClick={() => startEdit(task)}>Edit</button>
+                    <button
+                      className="danger"
+                      onClick={() => deleteTask(task.id)}
+                    >
                       Delete
                     </button>
                   </div>
@@ -476,13 +530,19 @@ const Dashboard = () => {
             )}
           </div>
           <div className="pagination">
-            <button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+            <button
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
               Prev
             </button>
             <span>
               Page {page} / {pageCount || 1}
             </span>
-            <button disabled={page >= pageCount} onClick={() => setPage((p) => p + 1)}>
+            <button
+              disabled={page >= pageCount}
+              onClick={() => setPage((p) => p + 1)}
+            >
               Next
             </button>
           </div>
@@ -494,19 +554,32 @@ const Dashboard = () => {
 
 const PublicBoard = () => {
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [users, setUsers] = useState<{ id: number; name: string; email: string }[]>([]);
-  const [search, setSearch] = useState('');
+  const [users, setUsers] = useState<
+    { id: number; name: string; email: string }[]
+  >([]);
+  const [search, setSearch] = useState("");
+  const [publicError, setPublicError] = useState("");
 
   const loadPublicTasks = async (userId?: number) => {
-    const path = userId ? `/tasks/public/by-user/${userId}` : '/tasks/public';
-    const data = await apiRequest(path);
-    setTasks(data.items);
+    try {
+      setPublicError("");
+      const path = userId ? `/tasks/public/by-user/${userId}` : "/tasks/public";
+      const data = await apiRequest(path);
+      setTasks(data.items);
+    } catch (err: any) {
+      setPublicError(err.message);
+    }
   };
 
   const loadUsers = async (query?: string) => {
-    const params = query ? `?search=${encodeURIComponent(query)}` : '';
-    const data = await apiRequest(`/users${params}`);
-    setUsers(data.items);
+    try {
+      setPublicError("");
+      const params = query ? `?search=${encodeURIComponent(query)}` : "";
+      const data = await apiRequest(`/users${params}`);
+      setUsers(data.items);
+    } catch (err: any) {
+      setPublicError(err.message);
+    }
   };
 
   useEffect(() => {
@@ -532,25 +605,24 @@ const PublicBoard = () => {
               <p className="eyebrow">People</p>
               <h3>Browse users</h3>
             </div>
-            <div className="filters">
+            {publicError && <div className="error-banner">{publicError}</div>}
+            <div className="filters filters-nowrap">
               <input
                 placeholder="Search name or email"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
-              <button className="ghost" onClick={() => loadUsers(search)}>
-                Search
-              </button>
+              <button onClick={() => loadUsers(search)}>Search</button>
             </div>
           </div>
           <div className="list">
             {users.map((u) => (
               <div key={u.id} className="task-row">
                 <div>
-                  <h4>{u.name || 'User'}</h4>
+                  <h4>{u.name || "User"}</h4>
                   <p className="muted">{u.email}</p>
                 </div>
-                <button className="ghost" onClick={() => loadPublicTasks(u.id)}>
+                <button onClick={() => loadPublicTasks(u.id)}>
                   View tasks
                 </button>
               </div>
@@ -563,9 +635,7 @@ const PublicBoard = () => {
               <p className="eyebrow">Public tasks</p>
               <h3>Read-only feed</h3>
             </div>
-            <button className="ghost" onClick={() => loadPublicTasks()}>
-              Show all
-            </button>
+            <button onClick={() => loadPublicTasks()}>Show all</button>
           </div>
           <div className="list">
             {tasks.length === 0 ? (
@@ -575,10 +645,16 @@ const PublicBoard = () => {
                 <article key={task.id} className="task-row">
                   <div>
                     <p className="eyebrow">{task.priority.toUpperCase()}</p>
-                    <h4 className={task.completed ? 'strike' : ''}>{task.title}</h4>
-                    {task.description && <p className="muted">{task.description}</p>}
+                    <h4 className={task.completed ? "strike" : ""}>
+                      {task.title}
+                    </h4>
+                    {task.description && (
+                      <p className="muted">{task.description}</p>
+                    )}
                     <div className="meta-row">
-                      {task.dueDate && <span>Due {task.dueDate.slice(0, 10)}</span>}
+                      {task.dueDate && (
+                        <span>Due {task.dueDate.slice(0, 10)}</span>
+                      )}
                       {task.attachmentPath && (
                         <a
                           className="chip"
@@ -586,7 +662,7 @@ const PublicBoard = () => {
                           target="_blank"
                           rel="noreferrer"
                         >
-                          {task.attachmentName || 'Attachment'}
+                          {task.attachmentName || "Attachment"}
                         </a>
                       )}
                     </div>

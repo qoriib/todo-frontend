@@ -59,8 +59,18 @@ export async function apiRequest(
   }
 
   if (!res.ok) {
-    const message = await res.text();
-    throw new Error(message || 'Request failed');
+    let message: string | undefined;
+    try {
+      const maybeJson = await res.clone().json();
+      message =
+        (Array.isArray(maybeJson?.message)
+          ? maybeJson.message.join(', ')
+          : maybeJson?.message) || maybeJson?.error;
+    } catch {
+      message = await res.text();
+    }
+    const statusInfo = `${res.status} ${res.statusText}`.trim();
+    throw new Error(message || statusInfo || 'Request failed');
   }
   const contentType = res.headers.get('content-type');
   if (contentType?.includes('application/json')) {
